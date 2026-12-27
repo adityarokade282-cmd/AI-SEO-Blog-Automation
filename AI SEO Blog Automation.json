@@ -1,0 +1,355 @@
+{
+  "name": "AI SEO Blog Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b65a5aa7-6fc6-4652-a7e4-517178620c16",
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1111111-1111-4111-8111-111111111111",
+              "name": "topic",
+              "value": "Benefits of AI Automation for Small Businesses",
+              "type": "string"
+            },
+            {
+              "id": "a2222222-2222-4222-8222-222222222222",
+              "name": "primary_keyword",
+              "value": "AI automation for small businesses",
+              "type": "string"
+            },
+            {
+              "id": "a3333333-3333-4333-8333-333333333333",
+              "name": "secondary_keywords",
+              "value": "business automation, AI tools, productivity",
+              "type": "string"
+            },
+            {
+              "id": "a4444444-4444-4444-8444-444444444444",
+              "name": "target_audience",
+              "value": "Small business owners and beginners",
+              "type": "string"
+            },
+            {
+              "id": "a5555555-5555-4555-8555-555555555555",
+              "name": "language",
+              "value": "English",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bd98f8fd-e2e2-4d50-bf47-a1e83ae1eb61",
+      "name": "Set Blog Topic and SEO Details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { contents: [{ parts: [{ text: 'Act as an expert SEO blog writer. Create a complete, original, helpful SEO blog post. Topic: ' + $json.topic + '. Primary keyword: ' + $json.primary_keyword + '. Secondary keywords: ' + $json.secondary_keywords + '. Target audience: ' + $json.target_audience + '. Language: ' + $json.language + '. Return valid JSON only with keys: seo_title, meta_description, url_slug, primary_keyword, secondary_keywords, headings, blog_content, faq, image_prompt. Include a compelling H1, logical H2/H3 headings, natural keyword usage, a concise introduction, practical examples, conclusion, and 5 FAQs. Avoid keyword stuffing and do not invent statistics.' }] }] } }}",
+        "options": {}
+      },
+      "id": "055a2adb-ce64-4272-a4c7-2e74259ab02c",
+      "name": "Generate SEO Blog with Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nconst raw = response.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\\n') || '';\nconst cleaned = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet blog;\ntry { blog = JSON.parse(cleaned); } catch (e) { blog = { blog_content: raw, parse_note: 'Gemini response was not valid JSON; review the raw content.' }; }\nreturn [{ json: { ...blog, generated_at: new Date().toISOString(), status: 'Generated - review before publishing' } }];"
+      },
+      "id": "1f978a72-578f-4c2d-b795-3fe628c2fbcd",
+      "name": "Format SEO Blog Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o",
+          "mode": "list",
+          "cachedResultName": "aditya rokade ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1885727919,
+          "mode": "list",
+          "cachedResultName": "Sheet9",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit#gid=1885727919"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "seo_title",
+              "displayName": "seo_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "meta_description",
+              "displayName": "meta_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "url_slug",
+              "displayName": "url_slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "primary_keyword",
+              "displayName": "primary_keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "secondary_keywords",
+              "displayName": "secondary_keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "headings",
+              "displayName": "headings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "blog_content",
+              "displayName": "blog_content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "faq",
+              "displayName": "faq",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "image_prompt",
+              "displayName": "image_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "generated_at",
+              "displayName": "generated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        0
+      ],
+      "id": "962b3a85-0f3e-4d04-b41e-717ca4efcd50",
+      "name": "SEO Blog Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "h3VMSJPDkBltzff2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "adityarokade2004@gmail.com",
+        "subject": "New AI SEO Blog Generated Successfully",
+        "message": "- Your SEO blog has been generated successfully. Please check the Google Sheet for the complete blog content, SEO title, keywords and FAQs.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "874d5ce5-5a84-4e38-a88a-e9cd079a09ec",
+      "name": "Send SEO Blog Notification",
+      "webhookId": "eae84283-0cfe-4e5d-a89f-f235d079d634",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WEO7xnBf5SZ6NsP2",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Set Blog Topic and SEO Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Blog Topic and SEO Details": {
+      "main": [
+        [
+          {
+            "node": "Generate SEO Blog with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate SEO Blog with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Format SEO Blog Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format SEO Blog Output": {
+      "main": [
+        [
+          {
+            "node": "SEO Blog Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO Blog Data": {
+      "main": [
+        [
+          {
+            "node": "Send SEO Blog Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send SEO Blog Notification": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "937c4113-9d69-4b9a-a421-dce0b09d69e0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4894509123381504cfa6bb2028bcdde77c64aab6beb19aca5728ca6e916582c9"
+  },
+  "nodeGroups": [],
+  "id": "W9bQaXP2o7mJ1Wv2",
+  "tags": []
+}
